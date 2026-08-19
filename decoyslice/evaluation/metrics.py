@@ -1,4 +1,3 @@
-"""Core metric calculations matching the paper's evaluation protocol."""
 from dataclasses import dataclass
 import numpy as np
 
@@ -15,7 +14,6 @@ def attack_pressure(I: np.ndarray) -> AttackPressureMetrics:
 
 
 def msdr_percent(malicious_bytes_in: np.ndarray, malicious_bytes_delivered: np.ndarray) -> float:
-    """Estimator-independent malicious service delivery ratio (MSDR)."""
     incoming = float(np.sum(np.asarray(malicious_bytes_in, dtype=float)))
     delivered = float(np.sum(np.asarray(malicious_bytes_delivered, dtype=float)))
     return 0.0 if incoming <= 0.0 else 100.0 * delivered / incoming
