@@ -1,8 +1,3 @@
-"""Compact baseline-policy cores used for paper-style comparisons.
-
-These are decision rules only and do not contain experiment runners or system
-actuation.  Actions follow [alpha, theta, eta].
-"""
 from dataclasses import dataclass
 from itertools import product
 from typing import Callable
@@ -42,7 +37,6 @@ def aads_nondecoy(
     rtt_p95_ms: float,
     cfg: AADSCoreConfig = AADSCoreConfig(),
 ) -> np.ndarray:
-    """AADS-style non-decoy blend: alpha is hard-fixed to zero."""
     proposal = np.clip(np.asarray(actor(state_vector), dtype=float), 0.0, 1.0)
     outage = max(0.0, cfg.success_sla - success_rate)
     delay = max(0.0, rtt_p95_ms - cfg.rtt_sla_ms) / max(cfg.rtt_sla_ms, 1e-6)
@@ -71,7 +65,6 @@ def mpc_predictive(
     previous_action: np.ndarray,
     cfg: MPCConfig = MPCConfig(),
 ) -> np.ndarray:
-    """Small receding-horizon core with persistence forecasting; alpha stays zero."""
     prev_theta, prev_eta = float(previous_action[1]), float(previous_action[2])
     candidates = list(product(cfg.theta_levels, cfg.eta_levels))
     best = (prev_theta, prev_eta)
@@ -89,7 +82,7 @@ def mpc_predictive(
             + predicted_cpu
             + 0.5 * switch
         )
-        cost = cfg.horizon * one_step  # persistence surrogate for the compact public core
+        cost = cfg.horizon * one_step
         if cost < best_cost:
             best_cost, best = cost, (theta, eta)
 
