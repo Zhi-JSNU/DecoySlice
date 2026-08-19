@@ -1,4 +1,3 @@
-"""Continuous policy action mapping from the DecoySlice formulation."""
 from dataclasses import dataclass
 import numpy as np
 
@@ -18,10 +17,6 @@ def map_effective_controls(
     alpha_resource_cap: float,
     cfg: ActionMapConfig,
 ) -> dict[str, float]:
-    """Map [alpha, theta, eta] into alpha_eff, delta_eff and g_eff.
-
-    Resource clipping is explicit, but this function performs no system action.
-    """
     alpha, theta, eta = np.clip(np.asarray(action, dtype=float), 0.0, 1.0)
     alpha_eff = float(np.clip(cfg.alpha_max * alpha, 0.0, max(0.0, alpha_resource_cap)))
     delta_eff = float(max(0.0, delta * (1.0 - cfg.kappa_alpha * alpha_eff - cfg.kappa_theta * theta)))
@@ -37,5 +32,4 @@ def map_effective_controls(
 
 
 def recovery_flow(I: float, V: float, g_eff: float, dt: float) -> float:
-    """Evidence-assisted recovery benefit, bounded by the current attack pressure."""
     return float(min(max(0.0, g_eff * V), max(0.0, I)) * max(0.0, dt))
