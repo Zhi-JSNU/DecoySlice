@@ -1,8 +1,3 @@
-"""Core SAC-Lagrangian equations for DecoySlice.
-
-No replay rollout, training loop, checkpoint I/O, CLI, or executable entry point
-is included in this public-core version.
-"""
 from dataclasses import dataclass
 import math
 import torch
@@ -40,7 +35,7 @@ class GaussianActor(nn.Module):
         std = log_std.exp()
         pre_tanh = mu + std * torch.randn_like(mu)
         raw = torch.tanh(pre_tanh)
-        action = 0.5 * (raw + 1.0)  # [0,1]^3
+        action = 0.5 * (raw + 1.0)
 
         logp = -0.5 * (((pre_tanh - mu) / (std + 1e-8)) ** 2 + 2 * log_std + math.log(2 * math.pi))
         logp = logp.sum(dim=-1, keepdim=True)
