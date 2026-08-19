@@ -1,8 +1,3 @@
-"""Abstract action-to-operation mapping corresponding to the prototype table.
-
-The output is a data plan only.  No iptables, ip rule, tc, namespace, socket,
-or subprocess code is provided here.
-"""
 from dataclasses import dataclass
 import numpy as np
 
