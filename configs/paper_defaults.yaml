@@ -1,7 +1,3 @@
-# Paper-aligned reference parameters only.
-# This file intentionally excludes host paths, IP addresses, interfaces,
-# Open5GS/UERANSIM launch settings, and executable network commands.
-
 state:
   names: [S, I, U, V, R]
   initial: [0.94, 0.02, 0.005, 0.0, 0.035]
