@@ -1,0 +1,58 @@
+# Paper-aligned reference parameters only.
+# This file intentionally excludes host paths, IP addresses, interfaces,
+# Open5GS/UERANSIM launch settings, and executable network commands.
+
+state:
+  names: [S, I, U, V, R]
+  initial: [0.94, 0.02, 0.005, 0.0, 0.035]
+
+observation:
+  names: [S, I, U, V, Bslice, Ccpu, Lbw, Qlat]
+  state_dim: 8
+  action_dim: 3
+  augmented_dim: 11  # state + previous action
+
+dynamics:
+  beta: 0.05
+  gamma: 0.10
+  phi: 0.035
+  epsilon: 0.03
+  lambda_reset: 0.15
+  xi: 0.005
+  # mu is sensitivity-tested in the paper; keep it configurable rather than claiming
+  # a universal value here.
+  mu: 0.001
+  dt: 0.5
+  horizon_steps: 800
+
+action_mapping:
+  alpha_max: 1.0
+  kappa_alpha: 0.90
+  kappa_theta: 1.0
+  g0: 0.10
+  kappa_eta: 0.20
+  suspicious_rate_kbps: [20, 200]
+
+sac_lagrangian:
+  learning_rate: 0.0003
+  gamma: 0.99
+  tau: 0.005
+  replay_capacity: 500000
+  batch_size: 256
+  target_entropy: -3.0
+  lagrange_step_size: 0.01
+  constraint_budget: 0.0
+
+reward:
+  w_attack_pressure: 3.5
+  w_cpu: 0.35
+  w_action_smoothness: 0.03
+  w_recovery: 2.0
+  w_latency: 2.0
+
+prototype_reference:
+  platform: Ubuntu 20.04.6 LTS
+  python: 3.8.10
+  pytorch: 2.4.1+cu121
+  core: Open5GS
+  ran_ue: UERANSIM
