@@ -1,4 +1,3 @@
-"""Interface for the paper's pre-calibrated, frozen telemetry-to-state estimator."""
 from dataclasses import dataclass
 from typing import Callable, Sequence
 import numpy as np
@@ -7,12 +6,6 @@ from .telemetry import TelemetryState
 
 @dataclass(frozen=True)
 class FrozenStateEstimator:
-    """Wrap a predictor calibrated on a disjoint trace before online evaluation.
-
-    The fitted model/coefficients are deliberately external: the paper specifies
-    the frozen-estimator protocol but the public core should not invent values that
-    are not present in the manuscript.
-    """
     predict_siuv: Callable[[np.ndarray], Sequence[float]]
     feature_mean: np.ndarray
     feature_scale: np.ndarray
