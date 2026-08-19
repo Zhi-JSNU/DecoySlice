@@ -1,4 +1,3 @@
-"""Single-decision core for DecoySlice online closed-loop control."""
 from dataclasses import dataclass
 from typing import Callable
 import numpy as np
@@ -33,7 +32,6 @@ def decide_once(
     eligible_recovery_candidates: int,
     mapping: ActionMapConfig = ActionMapConfig(),
 ) -> Decision:
-    """Compute one decision without a timer, main loop, executor, or network I/O."""
     augmented = augment_with_previous_action(state, memory.previous_action)
     raw_action = np.clip(np.asarray(policy(augmented), dtype=np.float32), 0.0, 1.0)
     if raw_action.shape != (3,):
