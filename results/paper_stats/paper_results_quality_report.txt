@@ -1,0 +1,18 @@
+Input CSV: logs/artifacts/summary_runs.csv
+Target run ids: 30
+Selected target runs: 30
+Missing run ids: none
+Model run counts:
+  DecoySlice: 5
+  Static Honeypot: 5
+  Elastic Slice: 5
+  Threshold Limiting: 5
+  AADS Non-decoy: 5
+  MPC Predictive: 5
+Invalid rows: 0
+Invalid row details:
+  none
+Missing core metric columns: none
+Missing/non-numeric metric cells: 0
+  none
+Unknown model rows: none

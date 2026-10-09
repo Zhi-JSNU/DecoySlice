@@ -1,0 +1,251 @@
+# fair comparison config for mpc_predictive (MPC-inspired receding horizon, no deception)
+project:
+  root: /home/xyj/SliceProject
+  logs_dir: logs
+  model_dir: model
+  artifact_dir: logs/artifacts
+seed: 7
+
+simulation:
+  horizon_sec: 400
+  step_sec: 0.5
+  init_state:
+    S: 0.94
+    I: 0.02
+    U: 0.005
+    V: 0.0
+    R: 0.035
+  params:
+    beta: 0.05
+    mu: 0.001
+    gamma: 0.10
+    eta: 0.26
+    phi: 0.034
+    epsilon: 0.028
+    lambda: 0.16
+    xi: 0.006
+    redirect_k: 0.90
+  bounds:
+    delta_min: 0.0
+    delta_max: 1.0
+    alpha_min: 0.0
+    alpha_max: 1.0
+  cost:
+    attacker:
+      type: convex
+      kappa: 0.6
+      power: 2.0
+    defender:
+      type: convex
+      kappa: 0.7
+      power: 2.0
+  game_solver:
+    max_iter: 80
+    tol: 0.0001
+    relax: 0.25
+    smooth: 1.0e-06
+    terminal_I_w_def: 8.0
+
+cmdp:
+  resource_model:
+    Cmax: 1.0
+    Cmec_alpha_w: 0.35
+    Cmec_eta_w: 0.25
+    Bw_theta_w: 0.6
+    Qlat_I_w: 0.8
+    Qlat_Cmec_w: 0.6
+    patch_rate: 1.0
+    Cmec_patch_w: 0.8
+  reward:
+    w_infect: 3.5
+    w_trap_cost: 0.25
+    w_recover: 2.0
+    w_capture: 1.15
+    w_v: 0.14
+    w_mec: 0.35
+    w_smooth: 0.03
+    w_qos_violate: 2.0
+    qlat_max: 1.0
+    w_patch: 0.10
+    w_bw: 0.10
+    w_slice: 0.08
+    w_util: 0.03
+    redirect_k: 0.90
+    decoy_target: 0.12
+  constraint:
+    Cmax: 1.0
+
+rl:
+  train:
+    episodes: 30
+    steps_per_episode: 800
+    batch_size: 256
+    gamma: 0.99
+    tau: 0.005
+    lr_actor: 0.0003
+    lr_critic: 0.0003
+    lr_alpha: 0.0003
+    lr_lambda: 0.0003
+    target_entropy: -3.0
+    replay_size: 500000
+    warmup_steps: 3000
+    update_every: 1
+    updates_per_step: 1
+    progress_every_steps: 100
+    torch_num_threads: 1
+    grad_clip: 5.0
+  eval:
+    episodes: 5
+    steps_per_episode: 800
+
+ddos:
+  silent_frac: 0.35
+  delta_silent: 0.02
+  delta_flood: 0.45
+
+estimator:
+  stage1_steps: 190
+
+integration:
+  enable: true
+  bw_observe_ifaces:
+  - ogstunb
+  - veth-host
+  bw_observe_agg: sum
+  preflight:
+    require_root: true
+    iptables_backend: nft
+    srv_netns: srv
+    srv_listen_udp_port: 9000
+    local_honeypot_port: 19000
+    expected_ue_count: 30
+    ue_ip_prefix: 10.45.
+  open5gs:
+    upf_metrics_url: http://127.0.0.7:9090/metrics
+    smf_metrics_url: http://127.0.0.4:9090/metrics
+    amf_metrics_url: http://127.0.0.5:9090/metrics
+    log_paths:
+      upf: /home/xyj/open5gs/install/var/log/open5gs/upf.log
+      smf: /home/xyj/open5gs/install/var/log/open5gs/smf.log
+      amf: /home/xyj/open5gs/install/var/log/open5gs/amf.log
+  net:
+    tun_business: ogstunb
+    tun_control: ogstunc
+    tun_honeynet: ogstunh
+    subnet_business: 10.45.0.0/16
+    subnet_control: 10.46.0.0/16
+    subnet_honeynet: 10.47.0.0/16
+  actuation:
+    tc_rate_mbps_min: 5
+    tc_rate_mbps_max: 200
+    apply_tc: true
+    redirect_enable: true
+    redirect_proto: udp
+    redirect_dport: 9000
+    honeypot_port: 19000
+    patch_enable: true
+    redirect_chain: PREROUTING
+    redirect_ingress_iface: auto
+    redirect_dst_ip: 10.45.0.1
+    redirect_src_cidr: 10.45.0.0/16
+    ipt_bin: iptables-nft
+  attack:
+    enable: true
+    dst_ip: 10.45.0.1
+    dst_port: 9000
+    src_ip: 10.45.0.10
+    pps_min: 5
+    pps_max: 200
+    tick_sec: 0.2
+    payload_prefix: ATTACK
+    mode: two_stage
+    beta_choices:
+    - 0.1
+    - 0.2
+    - 0.3
+    delta_choices:
+    - 0.1
+    - 0.2
+    - 0.3
+    beta_hold_steps: 50
+    delta_hold_steps: 10
+    stage1_steps: 190
+    scan_ports:
+    - 22
+    - 23
+    - 80
+    - 443
+    - 9000
+    scan_pps: 2
+    flood_pps_per_bot_min: 10
+    flood_pps_per_bot_max: 110
+    flood_mix_dst_port: 9200
+    flood_mix_ratio: 0.10
+    max_bots: 30
+  biz_probe:
+    enable: true
+    dst_ip: 10.45.0.1
+    dst_port: 9100
+    bind_ip: 0.0.0.0
+    interval_sec: 0.2
+    timeout_ms: 300
+    payload_bytes: 400
+    token: BIZ
+    receiver_mode: external
+    receiver_in_netns: false
+    receiver_netns: srv
+    resolve_dst_from_netns: false
+    strict_real_path: true
+    healthcheck_packets: 3
+  benign_app:
+    enable: true
+    dst_ip: 10.45.0.1
+    dst_port: 9200
+    bind_ip: 0.0.0.0
+    mode: udp_rr
+    concurrency: 5
+    pps_per_client: 20.0
+    timeout_ms: 500
+    payload_bytes: 800
+    token: APP
+    receiver_mode: local
+    receiver_in_netns: false
+    receiver_netns: srv
+    resolve_dst_from_netns: false
+    strict_real_path: true
+    healthcheck_packets: 5
+  total_secs: 800
+  dt: 1.0
+  controller:
+    mode: mpc_predictive
+    online_enable: false
+    mpc_predictive:
+      horizon: 3
+      atk_ref_pps: 120.0
+      theta_levels:
+      - 0.25
+      - 0.50
+      - 0.75
+      eta_levels:
+      - 0.25
+      - 0.50
+      - 0.75
+      d_theta_max: 0.30
+      d_eta_max: 0.30
+      biz_success_sla: 0.90
+      app_rtt_sla_ms: 200.0
+      w_outage: 3.0
+      w_latency: 0.02
+      w_cpu: 1.0
+      w_switch: 0.5
+      gamma_theta: -35.0
+      gamma_eta: -28.0
+      gamma_a: 0.015
+      sigma_theta: 0.10
+      sigma_eta: 0.08
+      sigma_a: -0.0004
+      kappa_theta: 0.12
+      kappa_eta: 0.10
+      kappa_a: 0.0008
+      r_hat_clip_max_ms: 8000.0
+      c_hat_clip_max: 2.5
